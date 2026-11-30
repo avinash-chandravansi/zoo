@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Room 2 – 3D paint planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#e9e7e2; --surface:#f7f6f3; --ink:#2b2d2f; --muted:#6a6d70; --line:#cfccc5; --stage:#dcd9d2;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#1e1f20; --surface:#2a2b2d; --ink:#ecebe7; --muted:#a3a5a7; --line:#45474a; --stage:#131415;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1e1f20; --surface:#2a2b2d; --ink:#ecebe7; --muted:#a3a5a7; --line:#45474a; --stage:#131415;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:16px;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:1.75rem;font-weight:800;line-height:1.1;margin:8px 0 4px;letter-spacing:-0.01em}
+h2{font-size:1.25rem;font-weight:800;margin:40px 0 12px}
+p{margin:0 0 12px;max-width:65ch}
+.sub{color:var(--muted);margin-bottom:14px}
+
+.stage{position:relative;border-radius:14px;overflow:hidden;background:var(--stage);height:min(60vh,520px);touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+.hint{position:absolute;left:10px;bottom:8px;font-size:.78rem;color:var(--muted);pointer-events:none;
+  background:var(--surface);padding:2px 8px;border-radius:999px;opacity:.9}
+.fail{padding:24px;color:var(--muted)}
+
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:12px 0}
+.row > label,.row > span.lbl{font-weight:600;font-size:.95rem;min-width:96px}
+.seg{display:flex;background:var(--surface);border-radius:10px;padding:3px;flex-wrap:wrap}
+.seg button{appearance:none;border:0;background:transparent;color:var(--ink);font:inherit;font-size:.9rem;padding:7px 12px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+
+.palettes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:8px 0 14px}
+.pal{appearance:none;border:2px solid transparent;background:var(--surface);border-radius:12px;padding:8px;cursor:pointer;
+  color:var(--ink);font:inherit;font-size:.82rem;text-align:left}
+.pal[aria-pressed="true"]{border-color:var(--ink)}
+.sw{display:flex;height:34px;border-radius:7px;overflow:hidden;margin-bottom:6px;border:1px solid var(--line)}
+.sw i{flex:1}
+
+.pickers{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.pick{display:flex;gap:10px;align-items:center;background:var(--surface);border-radius:10px;padding:8px 10px;font-size:.88rem;cursor:pointer}
+.pick input{width:40px;height:40px;border:0;padding:0;background:none;flex:none;cursor:pointer}
+.pick b{display:block;font-weight:600}
+.pick code{font-family:inherit;color:var(--muted)}
+
+.notes{display:grid;gap:10px}
+.note{background:var(--surface);border-radius:12px;padding:12px 14px}
+.note b{display:block;margin-bottom:2px}
+.note p{margin:0;color:var(--muted);font-size:.95rem}
+
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 16px 44px;border-left:2px solid var(--line);margin-left:15px}
+ol.steps li:last-child{border-left-color:transparent}
+ol.steps li::before{content:counter(s);position:absolute;left:-16px;top:-2px;width:30px;height:30px;border-radius:50%;
+  background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:.9rem}
+ol.steps b{display:block}
+ol.steps span{color:var(--muted);font-size:.95rem}
+
+.calc{background:var(--surface);border-radius:14px;padding:14px}
+.inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.inputs label{font-size:.85rem;color:var(--muted);display:block}
+.inputs input{width:100%;font:inherit;font-size:1.1rem;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.out div{border-top:2px solid var(--ink);padding-top:6px}
+.out strong{font-size:1.5rem;font-weight:800;display:block;line-height:1.2}
+.out small{color:var(--muted)}
+.fine{color:var(--muted);font-size:.85rem;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Room 2 in 3D</h1>
+  <p class="sub">Your side of the house is on the right, your uncle’s on the left. Room 2 is the big front room on your side. Drag to turn the model, pinch or scroll to zoom, then pick colours below.</p>
+
+  <div class="stage" id="stage"><span class="hint">Drag to rotate, pinch to zoom</span></div>
+
+  <div class="row">
+    <span class="lbl" id="viewLbl">View</span>
+    <div class="seg" role="group" aria-labelledby="viewLbl" id="viewSeg">
+      <button data-view="room">Room 2</button>
+      <button data-view="inside">Stand at my door</button>
+      <button data-view="house">Whole house</button>
+    </div>
+  </div>
+
+  <h2>Colours</h2>
+  <div class="palettes" id="palettes" role="group" aria-label="Ready-made colour schemes"></div>
+
+  <div class="pickers">
+    <label class="pick"><input type="color" id="cWall"><span><b>Walls</b><code id="hWall"></code></span></label>
+    <label class="pick"><input type="color" id="cAccent"><span><b>Accent wall</b><code id="hAccent"></code></span></label>
+    <label class="pick"><input type="color" id="cCeil"><span><b>Ceiling and beam</b><code id="hCeil"></code></span></label>
+  </div>
+
+  <div class="row">
+    <span class="lbl" id="accLbl">Accent wall</span>
+    <div class="seg" role="group" aria-labelledby="accLbl" id="accSeg">
+      <button data-acc="opp">Opposite wall</button>
+      <button data-acc="left">Left wall</button>
+      <button data-acc="right">Right wall</button>
+      <button data-acc="door">Cupboard wall</button>
+      <button data-acc="none">None</button>
+    </div>
+  </div>
+  <p class="fine">Left and right are as you see them standing at your door. To match a colour at the paint shop, show them the code under each colour.</p>
+
+  <h2>What I noticed in the video</h2>
+  <div class="notes">
+    <div class="note"><b>Damp stain on the column</b><p>The yellow-brown patch on the column near the cupboard usually means moisture. Find and fix the source first, then use a damp-proof primer on that patch, or the putty will bubble and peel.</p></div>
+    <div class="note"><b>Ceiling joint lines and hairline cracks</b><p>The shuttering marks and cracks need crack filler or a thin POP/acrylic layer before putty, otherwise they show through the paint.</p></div>
+    <div class="note"><b>The room is dark</b><p>One bulb and a small ventilator. Light walls and a white ceiling will make a big difference; keep any dark colour to one accent wall.</p></div>
+  </div>
+
+  <h2>Putty and paint, in order</h2>
+  <ol class="steps">
+    <li><b>Let new plaster cure</b><span>Fresh cement plaster needs about 3–4 weeks to dry before putty.</span></li>
+    <li><b>Clean and sand</b><span>Scrape loose bits, remove dust and oil. Lightly wet the wall before putty if it’s very dry.</span></li>
+    <li><b>Fill cracks and the ceiling joints</b><span>Crack filler or POP; fix the damp patch first.</span></li>
+    <li><b>Wall primer (optional but good)</b><span>One coat of cement primer on bare plaster helps putty grip.</span></li>
+    <li><b>Putty – two thin coats</b><span>White cement–based putty. Let each coat dry 4–6 hours, sand with 180 paper between coats.</span></li>
+    <li><b>Primer</b><span>One coat of interior primer over the putty.</span></li>
+    <li><b>Paint – two coats</b><span>Interior emulsion; ceiling first, then walls, accent wall last. 3–4 hours between coats.</span></li>
+  </ol>
+
+  <h2>How much to buy</h2>
+  <div class="calc">
+    <div class="inputs">
+      <div><label for="Wd">Door wall length (ft)</label><input id="Wd" type="number" inputmode="decimal" value="20" min="1"></div>
+      <div><label for="D">Depth (ft)</label><input id="D" type="number" inputmode="decimal" value="15" min="1"></div>
+      <div><label for="H">Height (ft)</label><input id="H" type="number" inputmode="decimal" value="10" min="1"></div>
+    </div>
+    <div class="out">
+      <div><strong id="oArea">–</strong><small>walls + ceiling to cover</small></div>
+      <div><strong id="oPutty">–</strong><small>putty, 2 coats</small></div>
+      <div><strong id="oPrimer">–</strong><small>primer, 1 coat</small></div>
+      <div><strong id="oPaint">–</strong><small>paint, 2 coats</small></div>
+    </div>
+    <p class="fine" id="oSplit"></p>
+    <p class="fine">Rough estimates from typical coverage. The 20×15×10 ft size is my guess, so put in your real measurements (the 3D model stays at the guessed size). Two doors and the ventilator are subtracted, and the beam’s sides are added. Buy about 10% extra, and check the coverage printed on the brand you pick.</p>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const SCHEMES = [
+  {id:"ivory-sage", name:"Ivory & sage", wall:"#f3ecdd", accent:"#a8b89a", ceiling:"#fbfbf8"},
+  {id:"beige-terracotta", name:"Beige & terracotta", wall:"#ebd9c0", accent:"#b86b4b", ceiling:"#fbfbf8"},
+  {id:"mist-teal", name:"Misty blue & teal", wall:"#e3eaec", accent:"#3e7c82", ceiling:"#fbfbf8"},
+  {id:"cream-mustard", name:"Lemon cream & mustard", wall:"#f6e9bf", accent:"#d4a03c", ceiling:"#fbfbf8"},
+  {id:"grey-charcoal", name:"Light grey & charcoal", wall:"#e6e4e0", accent:"#4a4c50", ceiling:"#fbfbf8"},
+  {id:"peach-coffee", name:"Peach & coffee", wall:"#f4ddcb", accent:"#7a5643", ceiling:"#fbfbf8"}
+];
+const state = {wall:SCHEMES[0].wall, accent:SCHEMES[0].accent, ceiling:SCHEMES[0].ceiling, acc:"opp", scheme:SCHEMES[0].id, view:"room"};
+const $ = id => document.getElementById(id);
+
+/* ---------- 3D ---------- */
+// Units are feet. x = left/right, z = toward the front of the house, y = up.
+// Room 2: x 2.5..22.5, z 0..15, height 10. Your door is on the front wall (z = 15) at the left end.
+const R = {x1:2.5, x2:22.5, z1:0, z2:15, h:10};
+let three = null;
+
+function init3D(){
+  const stage = $("stage");
+  if(!window.THREE){ stage.innerHTML = '<p class="fail">The 3D view could not load. Check your connection and reload the page.</p>'; return; }
+  let renderer;
+  try{ renderer = new THREE.WebGLRenderer({antialias:true, alpha:true}); }
+  catch(e){ stage.innerHTML = '<p class="fail">This browser cannot show 3D graphics.</p>'; return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+  stage.insertBefore(renderer.domElement, stage.firstChild);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 500);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.dampingFactor = 0.1;
+  controls.maxPolarAngle = Math.PI*0.95;
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.38); sun.position.set(14, 30, 22); scene.add(sun);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.14); fill.position.set(-20, 12, -18); scene.add(fill);
+
+  const L = c => new THREE.MeshLambertMaterial({color:c});
+  const box = (w,h,d,x,y,z,mat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat); m.position.set(x,y,z); scene.add(m); return m; };
+  const plane = (w,h,x,y,z,rx,ry,mat) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w,h), mat); m.position.set(x,y,z); m.rotation.set(rx,ry,0); scene.add(m); return m; };
+
+  // ground
+  plane(120,120, 0,-0.05,-8, -Math.PI/2,0, L(0xd9d6cf));
+
+  // rest of the house: low cut-away walls so Room 2 stays visible
+  const ctxWall = L(0xbdb8af), ctxFloor = L(0xcbb894), uncleFloor = L(0xc9c4ba);
+  const CH = 3.2, T = 0.4;
+  function rectRoom(x1,z1,x2,z2,floorMat){
+    const cx=(x1+x2)/2, cz=(z1+z2)/2, w=x2-x1, d=z2-z1;
+    plane(w,d, cx,0.01,cz, -Math.PI/2,0, floorMat);
+    box(w,CH,T, cx,CH/2,z1, ctxWall); box(w,CH,T, cx,CH/2,z2, ctxWall);
+    box(T,CH,d, x1,CH/2,cz, ctxWall); box(T,CH,d, x2,CH/2,cz, ctxWall);
+  }
+  rectRoom(-22.5,0,-2.5,15, uncleFloor);            // uncle's front room (1)
+  rectRoom(-22.5,-8,-10,-0.5, uncleFloor);          // uncle's small room
+  rectRoom(10,-8,22.5,-0.5, ctxFloor);              // your small room
+  rectRoom(-17,-32,-3,-8.6, uncleFloor); box(14,CH,T, -10,CH/2,-20, ctxWall);   // uncle's back rooms
+  rectRoom(3,-32,17,-8.6, ctxFloor);     box(14,CH,T, 10,CH/2,-20, ctxWall);    // your back rooms
+  plane(5,15, 0,0.01,7.5, -Math.PI/2,0, L(0xe3e0d9));  // passage between the front rooms (2 → 3)
+
+  // Room 2: walls face inward only, so you can look in from any side
+  const mats = {
+    opp:  L(0xffffff), door: L(0xffffff), left: L(0xffffff), right: L(0xffffff),
+    ceil: L(0xffffff), beam: L(0xffffff), col: L(0xffffff)
+  };
+  const w = R.x2-R.x1, d = R.z2-R.z1, cx=(R.x1+R.x2)/2, cz=(R.z1+R.z2)/2;
+  plane(w,d, cx,0.02,cz, -Math.PI/2,0, L(0x8f8d88));                 // cement floor
+  plane(w,R.h, cx,R.h/2,R.z1, 0,0, mats.opp);                         // wall opposite your door
+  plane(w,R.h, cx,R.h/2,R.z2, 0,Math.PI, mats.door);                  // your door + cupboard wall
+  plane(d,R.h, R.x1,R.h/2,cz, 0,Math.PI/2, mats.left);                // left wall
+  plane(d,R.h, R.x2,R.h/2,cz, 0,-Math.PI/2, mats.right);              // right wall
+  plane(w,d, cx,R.h,cz, Math.PI/2,0, mats.ceil);                      // ceiling (seen from inside only)
+  box(w,1.2,1, cx,R.h-0.6,cz, mats.beam);                             // beam across the middle
+
+  // outline so the room reads from outside
+  const edges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(w,R.h,d)),
+    new THREE.LineBasicMaterial({color:0x55585c, transparent:true, opacity:.55}));
+  edges.position.set(cx,R.h/2,cz); scene.add(edges);
+
+  const wood = L(0x7a4429), darkWood = L(0x4a3327);
+  box(3,7,0.15, R.x1+2.5,3.5,R.z2-0.08, wood);                        // your door (front wall, left end)
+  box(0.15,7,3, R.x1+0.08,3.5,R.z1+2, wood);                          // other door (left wall, far corner)
+  box(3,4,0.12, R.x2-1.7,4.5,R.z2-0.07, darkWood);                    // cupboard on your wall, to your right
+  box(0.05,3.8,0.04, R.x2-1.7,4.5,R.z2-0.15, L(0x2a1c15));            // cupboard door split
+  box(1,R.h,1, R.x2-4,R.h/2,R.z2-0.5, mats.col);                     // column beside the cupboard
+  box(2,0.8,0.1, R.x1+10,8.6,R.z2-0.06, L(0x1d2224));                 // ventilator
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.22,16,12), new THREE.MeshBasicMaterial({color:0xfff6d8}));
+  bulb.position.set(R.x1+6.5,7.6,R.z2-0.4); scene.add(bulb);
+  const lamp = new THREE.PointLight(0xfff1cc, 0.28, 40); lamp.position.copy(bulb.position); scene.add(lamp);
+
+  // labels
+  function label(text, x,y,z, size){
+    const c = document.createElement("canvas"); c.width=512; c.height=128;
+    const g = c.getContext("2d");
+    g.font = "600 64px 'Bricolage Grotesque', system-ui, sans-serif"; g.textAlign="center"; g.textBaseline="middle";
+    g.lineWidth = 10; g.strokeStyle="rgba(255,255,255,.9)"; g.strokeText(text,256,64);
+    g.fillStyle="#2b2d2f"; g.fillText(text,256,64);
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), transparent:true}));
+    s.scale.set(size, size/4, 1); s.position.set(x,y,z); scene.add(s); return s;
+  }
+  const labels = [
+    label("Room 2", cx, R.h+2.2, cz, 12),
+    label("Your side", 13, 5.5, -20, 11),
+    label("Uncle’s side", -12, 5.5, -20, 12),
+    label("Your door", R.x1+2.5, 1.2, R.z2+2.2, 8)
+  ];
+
+  const VIEWS = {
+    room:   {pos:[cx+3, 36, R.z2+30], tgt:[cx, 3, cz]},
+    house:  {pos:[0, 62, 44], tgt:[0, 0, -8]},
+    inside: {pos:[R.x1+2.6, 5.3, R.z2-1.2], look:[R.x1+4, 4.8, R.z1]}
+  };
+  function setView(name){
+    const v = VIEWS[name];
+    camera.position.set(...v.pos);
+    camera.fov = v.look ? 78 : 50; camera.updateProjectionMatrix();
+    if(v.look){
+      // keep the pivot just ahead of the camera so dragging looks around from where you stand
+      const dir = new THREE.Vector3(...v.look).sub(camera.position).normalize();
+      controls.target.copy(camera.position).add(dir.multiplyScalar(0.6));
+      controls.minDistance = 0.3; controls.maxDistance = 6;
+    } else {
+      controls.target.set(...v.tgt);
+      controls.minDistance = 8; controls.maxDistance = 140;
+    }
+    labels.forEach(l => l.visible = !v.look);
+    controls.update();
+  }
+
+  function resize(){
+    const wpx = stage.clientWidth, hpx = stage.clientHeight;
+    if(!wpx || !hpx) return;
+    renderer.setSize(wpx, hpx, false);
+    camera.aspect = wpx/hpx; camera.updateProjectionMatrix();
+  }
+  if(window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+  window.addEventListener("resize", resize);
+  resize();
+
+  (function loop(){ requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
+  three = {mats, setView};
+  setView(state.view);
+}
+
+/* ---------- UI ---------- */
+function paint(){
+  if(three){
+    const m = three.mats;
+    ["opp","door","left","right"].forEach(k => m[k].color.set(state.acc===k ? state.accent : state.wall));
+    m.col.color.set(state.acc==="door" ? state.accent : state.wall);
+    m.ceil.color.set(state.ceiling); m.beam.color.set(state.ceiling);
+  }
+  $("cWall").value = state.wall; $("cAccent").value = state.accent; $("cCeil").value = state.ceiling;
+  $("hWall").textContent = state.wall.toUpperCase();
+  $("hAccent").textContent = state.acc==="none" ? "not used" : state.accent.toUpperCase();
+  $("hCeil").textContent = state.ceiling.toUpperCase();
+  document.querySelectorAll(".pal").forEach(b => b.setAttribute("aria-pressed", b.dataset.id===state.scheme));
+  document.querySelectorAll("#accSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.acc===state.acc));
+  document.querySelectorAll("#viewSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view===state.view));
+  calc();
+}
+
+SCHEMES.forEach(s => {
+  const b = document.createElement("button");
+  b.className = "pal"; b.dataset.id = s.id;
+  b.innerHTML = `<div class="sw"><i style="background:${s.wall};flex:2"></i><i style="background:${s.accent}"></i></div>${s.name}`;
+  b.addEventListener("click", () => { Object.assign(state, {wall:s.wall, accent:s.accent, ceiling:s.ceiling, scheme:s.id}); paint(); });
+  $("palettes").appendChild(b);
+});
+[["cWall","wall"],["cAccent","accent"],["cCeil","ceiling"]].forEach(([id,key]) =>
+  $(id).addEventListener("input", e => { state[key] = e.target.value; state.scheme = ""; paint(); }));
+document.querySelectorAll("#accSeg button").forEach(b => b.addEventListener("click", () => { state.acc = b.dataset.acc; paint(); }));
+document.querySelectorAll("#viewSeg button").forEach(b => b.addEventListener("click", () => {
+  state.view = b.dataset.view; if(three) three.setView(state.view); paint();
+}));
+
+function calc(){
+  const Wd=+$("Wd").value||0, D=+$("D").value||0, H=+$("H").value||0;
+  const walls = Math.max(0, 2*(Wd+D)*H - (2*21 + 3));   // two 3×7 ft doors + ventilator
+  const area = walls + Wd*D + 2*Wd;                      // + ceiling + beam sides (~1 ft each)
+  $("oArea").textContent = Math.round(area)+" sq ft";
+  $("oPutty").textContent = Math.ceil(area/10)+" kg";    // ~10 sq ft per kg for 2 coats
+  $("oPrimer").textContent = Math.ceil(area/100)+" L";   // ~100 sq ft per litre, 1 coat
+  $("oPaint").textContent = Math.ceil(area/60)+" L";     // ~120 sq ft per litre per coat × 2
+  let split = "";
+  if(state.acc!=="none"){
+    const a = {opp:Wd*H, door:Wd*H-24, left:D*H-21, right:D*H}[state.acc];
+    split = `Of the paint: about ${Math.max(1, Math.ceil(Math.max(0,a)/60))} L in the accent colour, the rest in the wall and ceiling colours.`;
+  }
+  $("oSplit").textContent = split;
+}
+["Wd","D","H"].forEach(id => $(id).addEventListener("input", calc));
+
+init3D();
+paint();
+</script>
+</body>
+</html>
