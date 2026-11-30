@@ -84,6 +84,15 @@ ol.steps span{color:var(--muted);font-size:.95rem}
 .out strong{font-size:1.5rem;font-weight:800;display:block;line-height:1.2}
 .out small{color:var(--muted)}
 .fine{color:var(--muted);font-size:.85rem;margin-top:12px}
+
+.tsw{height:44px;border-radius:7px;margin-bottom:6px;border:1px solid var(--line);background-size:88px 88px;background-blend-mode:multiply}
+.note .ask{color:var(--ink);font-weight:600}
+.note ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:.95rem}
+.note li{margin:2px 0}
+.price{display:inline-block;margin-top:6px;font-weight:600;font-size:.9rem;border-top:2px solid var(--ink);padding-top:3px}
+.inputs select{width:100%;font:inherit;font-size:1rem;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.inputs .wide{grid-column:1/-1}
+select:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -123,6 +132,18 @@ ol.steps span{color:var(--muted);font-size:.95rem}
   </div>
   <p class="fine">Left and right are as you see them standing at your door. To match a colour at the paint shop, show them the code under each colour.</p>
 
+  <h2>Wall finish (texture)</h2>
+  <div class="palettes" id="textures" role="group" aria-label="Wall texture finishes"></div>
+  <div class="row">
+    <span class="lbl" id="texLbl">Texture on</span>
+    <div class="seg" role="group" aria-labelledby="texLbl" id="texSeg">
+      <button data-on="accent">Accent wall only</button>
+      <button data-on="all">All four walls</button>
+    </div>
+  </div>
+  <div class="note" id="texInfo"></div>
+  <p class="fine">The patterns in the 3D view are a rough preview, not an exact match. Texture goes on over the same putty base, costs more in labour (about ₹15–40 per sq ft depending on city and design), collects dust, and has to be scraped off before you can go back to a plain wall. In a dark room, one textured accent wall is usually enough. The ceiling stays plain.</p>
+
   <h2>What I noticed in the video</h2>
   <div class="notes">
     <div class="note"><b>Damp stain on the column</b><p>The yellow-brown patch on the column near the cupboard usually means moisture. Find and fix the source first, then use a damp-proof primer on that patch, or the putty will bubble and peel.</p></div>
@@ -141,21 +162,73 @@ ol.steps span{color:var(--muted);font-size:.95rem}
     <li><b>Paint – two coats</b><span>Interior emulsion; ceiling first, then walls, accent wall last. 3–4 hours between coats.</span></li>
   </ol>
 
+  <h2>Putty you can buy in India</h2>
+  <p class="sub">What paint and hardware shops normally stock, and where each one fits. Prices are rough 2026 ranges from dealer listings and price guides, and they change by city and shop, so ask for today’s rate.</p>
+  <div class="notes">
+    <div class="note"><b>White cement putty (powder)</b>
+      <p>The standard choice for new cement plaster, inside and outside. Mix with water, apply two thin coats. Bonds well to bare plaster and handles a little dampness.</p>
+      <ul>
+        <li>Brands: Birla White WallCare, JK WallMaxX, Asian Paints TruCare, Berger Bison, Nerolac, Dulux, Walplast Homesure, JK Lakshmi</li>
+        <li>Packs: 1, 5, 20 and 40 kg bags</li>
+        <li>Coverage: about 15–25 sq ft per kg for two coats; less on rough plaster</li>
+      </ul>
+      <span class="price">About ₹600–900 per 40 kg bag at dealers (some guides quote up to ₹1,300)</span></div>
+    <div class="note"><b>Waterproof white cement putty</b>
+      <p>Same powder putty with water-repellent additives. Worth it on the column wall with the damp stain and on any wall that faces outside or a bathroom. It resists moisture but does not stop a leak, so fix the source first.</p>
+      <ul>
+        <li>Brands: Birla White WallSeal, JK ShieldMaxX</li>
+        <li>Packs: 1, 5, 20 and 40 kg bags</li>
+        <li>Coverage: about 15–20 sq ft per kg for two coats</li>
+      </ul>
+      <span class="price">About ₹850–1,500 per 40 kg bag</span></div>
+    <div class="note"><b>Acrylic putty (ready-mixed paste)</b>
+      <p>Comes wet in a bucket, no mixing. Gives a smoother, whiter finish and is easier to sand, but it is for dry interior walls only and peels on damp surfaces. Best over old painted walls or as a final skim, not on your bare damp-prone plaster.</p>
+      <ul>
+        <li>Brands: Asian Paints, Berger, Nerolac, Dulux</li>
+        <li>Packs: 1, 5, 10 and 20 kg buckets</li>
+        <li>Coverage: about 16–22 sq ft per kg for two coats</li>
+      </ul>
+      <span class="price">About ₹1,100–1,200 per 20 kg, roughly ₹70 per kg in small packs</span></div>
+    <div class="note"><b>Levelling putty and POP</b>
+      <p>For filling deep waves, the ceiling shuttering lines and wide gaps before normal putty. Coarse levelling putty (for example Birla White Levelplast) is cement based and can go on thick. POP (plaster of Paris) is cheaper and very smooth but soft, and it fails if it gets damp, so keep it to the dry ceiling and always prime over it.</p>
+      <ul>
+        <li>POP brands: Sakarni, Trimurti, Gyproc</li>
+        <li>Packs: usually 20 or 25 kg bags</li>
+      </ul></div>
+    <div class="note"><b>Texture material</b>
+      <p>Needed only if you pick a textured finish above. Texture powder (for example Birla White Textura, about ₹800–1,100 per 25 kg bag, 8–10 sq ft per kg) is trowelled or rolled on and then painted. Designer texture paints (Asian Paints Royale Play, Berger Silk Illusions, Nerolac Impressions) come as liquids at roughly ₹800–1,000 per litre and are applied by the company’s trained painters.</p></div>
+    <div class="note"><b>At the shop</b>
+      <ul>
+        <li>Check the manufacturing date on the bag. Old powder putty goes lumpy and weak; skip bags that feel hard or are more than about six months old.</li>
+        <li>Buy one brand and one type for the whole room so the coats bond and dry evenly.</li>
+        <li>Mix powder putty with clean water to a paste, let it stand a few minutes, and use it within about two hours. Do not add water again once it starts to set.</li>
+        <li>Keep the two coats thin, about 1.5 mm in total. Thick putty cracks.</li>
+        <li>Ask for the bill and the coverage printed on the bag, then check it against the calculator below.</li>
+      </ul></div>
+  </div>
+  <p class="fine">For this room: waterproof white cement putty on the column wall, ordinary white cement putty on the other walls and ceiling, and levelling putty or POP only on the ceiling joints.</p>
+
   <h2>How much to buy</h2>
   <div class="calc">
     <div class="inputs">
       <div><label for="Wd">Door wall length (ft)</label><input id="Wd" type="number" inputmode="decimal" value="20" min="1"></div>
       <div><label for="D">Depth (ft)</label><input id="D" type="number" inputmode="decimal" value="15" min="1"></div>
       <div><label for="H">Height (ft)</label><input id="H" type="number" inputmode="decimal" value="10" min="1"></div>
+      <div class="wide"><label for="P">Putty type</label><select id="P">
+        <option value="cement">White cement putty (40 kg bags)</option>
+        <option value="water">Waterproof white cement putty (40 kg bags)</option>
+        <option value="acrylic">Acrylic putty (20 kg buckets)</option>
+      </select></div>
     </div>
     <div class="out">
       <div><strong id="oArea">–</strong><small>walls + ceiling to cover</small></div>
-      <div><strong id="oPutty">–</strong><small>putty, 2 coats</small></div>
+      <div><strong id="oPutty">–</strong><small id="oPuttyS">putty, 2 coats</small></div>
       <div><strong id="oPrimer">–</strong><small>primer, 1 coat</small></div>
       <div><strong id="oPaint">–</strong><small>paint, 2 coats</small></div>
+      <div id="oTexBox" hidden><strong id="oTex">–</strong><small id="oTexS">texture powder</small></div>
     </div>
     <p class="fine" id="oSplit"></p>
-    <p class="fine">Rough estimates from typical coverage. The 20×15×10 ft size is my guess, so put in your real measurements (the 3D model stays at the guessed size). Two doors and the ventilator are subtracted, and the beam’s sides are added. Buy about 10% extra, and check the coverage printed on the brand you pick.</p>
+    <p class="fine">Rough estimates from typical coverage. The 20×15×10 ft size is my guess, so put in your real measurements (the 3D model stays at the guessed size). Two doors and the ventilator are subtracted, and the beam’s sides are added. Putty is worked out at the careful end of the range for new plaster (15 sq ft per kg for cement putty, 18 for acrylic, two coats), and texture powder at 8–10 sq ft per kg. Buy about 10% extra, and check the coverage printed on the brand you pick.</p>
   </div>
 </main>
 
@@ -170,8 +243,86 @@ const SCHEMES = [
   {id:"grey-charcoal", name:"Light grey & charcoal", wall:"#e6e4e0", accent:"#4a4c50", ceiling:"#fbfbf8"},
   {id:"peach-coffee", name:"Peach & coffee", wall:"#f4ddcb", accent:"#7a5643", ceiling:"#fbfbf8"}
 ];
-const state = {wall:SCHEMES[0].wall, accent:SCHEMES[0].accent, ceiling:SCHEMES[0].ceiling, acc:"opp", scheme:SCHEMES[0].id, view:"room"};
+// cov = sq ft covered by 1 kg of texture powder
+const TEXTURES = [
+  {id:"smooth", name:"Smooth (plain)", ask:"plain putty finish", cov:0,
+   how:"Two thin coats of putty sanded flat, then primer and emulsion. Cheapest, easiest to clean and easiest to repaint."},
+  {id:"sand", name:"Sand / fine grain", ask:"sand finish or fine texture", cov:10,
+   how:"Texture powder or sand-finish paint put on with a trowel or roller for a fine matt grain. Hides small waves in the wall."},
+  {id:"rustic", name:"Roller rustic", ask:"roller texture or rustic finish (RF)", cov:9,
+   how:"A thick texture coat rolled with a honeycomb or foam texture roller, then painted. The most common textured wall in Indian homes."},
+  {id:"comb", name:"Combing", ask:"combing design", cov:8,
+   how:"Texture coat spread by trowel, then pulled with a notched comb in straight or wavy lines."},
+  {id:"weave", name:"Weave / crisscross", ask:"weaving or crisscross design", cov:8,
+   how:"Short comb or brush strokes alternated across and down so the wall looks like woven cloth."},
+  {id:"spatula", name:"Spatula / trowel", ask:"spatula or stucco design", cov:9,
+   how:"Short overlapping strokes with a steel spatula, often in two tones of one colour."}
+];
+const PUTTY = {
+  cement:  {cov:15, pack:40, unit:"kg bag"},
+  water:   {cov:15, pack:40, unit:"kg bag"},
+  acrylic: {cov:18, pack:20, unit:"kg bucket"}
+};
+const state = {wall:SCHEMES[0].wall, accent:SCHEMES[0].accent, ceiling:SCHEMES[0].ceiling, acc:"opp", scheme:SCHEMES[0].id, view:"room", tex:"smooth", texOn:"accent"};
 const $ = id => document.getElementById(id);
+
+/* ---------- texture patterns ---------- */
+// Light grey tiles that get multiplied with the wall colour. Everything is drawn 9 times, shifted by one tile, so the edges join up.
+const texCache = {};
+function texCanvas(id){
+  if(texCache[id]) return texCache[id];
+  const S = 256, c = document.createElement("canvas"); c.width = c.height = S;
+  const g = c.getContext("2d");
+  g.fillStyle = "#f1f1f1"; g.fillRect(0,0,S,S);
+  let seed = 11; const r = () => (seed = (seed*1664525 + 1013904223) >>> 0) / 4294967296;
+  const dark = a => `rgba(0,0,0,${a})`, lite = a => `rgba(255,255,255,${a})`;
+  const tiled = draw => { for(let dx=-S; dx<=S; dx+=S) for(let dy=-S; dy<=S; dy+=S){ g.save(); g.translate(dx,dy); draw(); g.restore(); } };
+  if(id==="sand"){
+    for(let i=0;i<7000;i++){ g.fillStyle = i%3 ? dark(0.16) : lite(0.8); g.fillRect(r()*S, r()*S, 1.6, 1.6); }
+  } else if(id==="rustic"){
+    for(let i=0;i<300;i++){
+      const x=r()*S, y=r()*S, a=4+r()*8, b=3+r()*5, t=r()*Math.PI;
+      tiled(() => {
+        g.fillStyle = dark(0.13); g.beginPath(); g.ellipse(x,y,a,b,t,0,Math.PI*2); g.fill();
+        g.fillStyle = lite(0.55); g.beginPath(); g.ellipse(x-1.5,y-1.5,a*0.6,b*0.6,t,0,Math.PI*2); g.fill();
+      });
+    }
+  } else if(id==="comb"){
+    g.lineWidth = 2.2;
+    for(let y=4; y<S; y+=8){
+      [[0,dark(0.2)],[2.4,lite(0.7)]].forEach(([o,col]) => {
+        g.strokeStyle = col; g.beginPath();
+        for(let x=0; x<=S; x+=4){ const yy = y + o + 3*Math.sin(x*Math.PI*2/128); x ? g.lineTo(x,yy) : g.moveTo(x,yy); }
+        g.stroke();
+      });
+    }
+  } else if(id==="weave"){
+    g.lineWidth = 2;
+    for(let i=0;i<8;i++) for(let j=0;j<8;j++){
+      const x0=i*32, y0=j*32, across=(i+j)%2===0;
+      for(let k=4;k<32;k+=6){
+        g.strokeStyle = dark(0.2); g.beginPath();
+        if(across){ g.moveTo(x0+3,y0+k); g.lineTo(x0+29,y0+k); } else { g.moveTo(x0+k,y0+3); g.lineTo(x0+k,y0+29); }
+        g.stroke();
+        g.strokeStyle = lite(0.6); g.beginPath();
+        if(across){ g.moveTo(x0+3,y0+k+2); g.lineTo(x0+29,y0+k+2); } else { g.moveTo(x0+k+2,y0+3); g.lineTo(x0+k+2,y0+29); }
+        g.stroke();
+      }
+    }
+  } else if(id==="spatula"){
+    g.lineCap = "round";
+    for(let i=0;i<120;i++){
+      const x=r()*S, y=r()*S, t=r()*Math.PI*2, len=18+r()*34, wd=6+r()*10, bend=(r()-0.5)*24, lightStroke = i%2;
+      tiled(() => {
+        g.strokeStyle = lightStroke ? lite(0.5) : dark(0.1); g.lineWidth = wd;
+        g.beginPath(); g.moveTo(x,y);
+        g.quadraticCurveTo(x+Math.cos(t)*len/2 - Math.sin(t)*bend, y+Math.sin(t)*len/2 + Math.cos(t)*bend, x+Math.cos(t)*len, y+Math.sin(t)*len);
+        g.stroke();
+      });
+    }
+  }
+  return texCache[id] = c;
+}
 
 /* ---------- 3D ---------- */
 // Units are feet. x = left/right, z = toward the front of the house, y = up.
@@ -302,7 +453,21 @@ function init3D(){
   resize();
 
   (function loop(){ requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
-  three = {mats, setView};
+  // one texture per wall so the pattern keeps the same real-world size (one tile = 5 ft) on every wall
+  const wallSize = {opp:[w,R.h], door:[w,R.h], left:[d,R.h], right:[d,R.h], col:[1,R.h]};
+  const maps = {};
+  function getTex(id, key){
+    const k = id+"/"+key;
+    if(!maps[k]){
+      const t = new THREE.CanvasTexture(texCanvas(id));
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(wallSize[key][0]/5, wallSize[key][1]/5);
+      if(renderer.capabilities.getMaxAnisotropy) t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      maps[k] = t;
+    }
+    return maps[k];
+  }
+  three = {mats, setView, getTex};
   setView(state.view);
 }
 
@@ -313,7 +478,20 @@ function paint(){
     ["opp","door","left","right"].forEach(k => m[k].color.set(state.acc===k ? state.accent : state.wall));
     m.col.color.set(state.acc==="door" ? state.accent : state.wall);
     m.ceil.color.set(state.ceiling); m.beam.color.set(state.ceiling);
+    ["opp","door","left","right","col"].forEach(k => {
+      const map = textured(k==="col" ? "door" : k) ? three.getTex(state.tex, k) : null;
+      if(m[k].map !== map){ m[k].map = map; m[k].needsUpdate = true; }
+    });
   }
+  document.querySelectorAll(".tex").forEach(b => {
+    b.setAttribute("aria-pressed", b.dataset.id===state.tex);
+    b.firstChild.style.backgroundColor = state.acc==="none" || state.texOn==="all" ? state.wall : state.accent;
+  });
+  document.querySelectorAll("#texSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.on===state.texOn));
+  const tx = TEXTURES.find(t => t.id===state.tex);
+  let where = "";
+  if(tx.cov && state.texOn==="accent" && state.acc==="none") where = " Pick an accent wall above, or choose All four walls, to see it in the model.";
+  $("texInfo").innerHTML = `<b>${tx.name}</b><p>${tx.how}${where}</p><p>At the shop or with your painter, ask for: <span class="ask">${tx.ask}</span>.</p>`;
   $("cWall").value = state.wall; $("cAccent").value = state.accent; $("cCeil").value = state.ceiling;
   $("hWall").textContent = state.wall.toUpperCase();
   $("hAccent").textContent = state.acc==="none" ? "not used" : state.accent.toUpperCase();
@@ -323,6 +501,20 @@ function paint(){
   document.querySelectorAll("#viewSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view===state.view));
   calc();
 }
+
+// is this wall textured with the current choices?
+function textured(k){ return state.tex!=="smooth" && (state.texOn==="all" || state.acc===k); }
+
+TEXTURES.forEach(t => {
+  const b = document.createElement("button");
+  b.className = "pal tex"; b.dataset.id = t.id;
+  const sw = document.createElement("div"); sw.className = "tsw";
+  if(t.cov) sw.style.backgroundImage = `url(${texCanvas(t.id).toDataURL()})`;
+  b.appendChild(sw); b.appendChild(document.createTextNode(t.name));
+  b.addEventListener("click", () => { state.tex = t.id; paint(); });
+  $("textures").appendChild(b);
+});
+document.querySelectorAll("#texSeg button").forEach(b => b.addEventListener("click", () => { state.texOn = b.dataset.on; paint(); }));
 
 SCHEMES.forEach(s => {
   const b = document.createElement("button");
@@ -343,17 +535,27 @@ function calc(){
   const walls = Math.max(0, 2*(Wd+D)*H - (2*21 + 3));   // two 3×7 ft doors + ventilator
   const area = walls + Wd*D + 2*Wd;                      // + ceiling + beam sides (~1 ft each)
   $("oArea").textContent = Math.round(area)+" sq ft";
-  $("oPutty").textContent = Math.ceil(area/10)+" kg";    // ~10 sq ft per kg for 2 coats
+  const pt = PUTTY[$("P").value], kg = Math.ceil(area/pt.cov);
+  $("oPutty").textContent = kg+" kg";
+  $("oPuttyS").textContent = `putty, 2 coats (${Math.ceil(kg/pt.pack)} × ${pt.pack} ${pt.unit})`;
+  const wallArea = {opp:Wd*H, door:Wd*H-24, left:D*H-21, right:D*H};
+  const tx = TEXTURES.find(t => t.id===state.tex);
+  const texArea = Object.keys(wallArea).reduce((s,k) => s + (textured(k) ? Math.max(0, wallArea[k]) : 0), 0);
+  $("oTexBox").hidden = !texArea;
+  if(texArea){
+    $("oTex").textContent = Math.ceil(texArea/tx.cov)+" kg";
+    $("oTexS").textContent = `texture powder for ${Math.round(texArea)} sq ft`;
+  }
   $("oPrimer").textContent = Math.ceil(area/100)+" L";   // ~100 sq ft per litre, 1 coat
   $("oPaint").textContent = Math.ceil(area/60)+" L";     // ~120 sq ft per litre per coat × 2
   let split = "";
   if(state.acc!=="none"){
-    const a = {opp:Wd*H, door:Wd*H-24, left:D*H-21, right:D*H}[state.acc];
+    const a = wallArea[state.acc];
     split = `Of the paint: about ${Math.max(1, Math.ceil(Math.max(0,a)/60))} L in the accent colour, the rest in the wall and ceiling colours.`;
   }
   $("oSplit").textContent = split;
 }
-["Wd","D","H"].forEach(id => $(id).addEventListener("input", calc));
+["Wd","D","H","P"].forEach(id => $(id).addEventListener("input", calc));
 
 init3D();
 paint();
