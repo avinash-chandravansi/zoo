@@ -6,7 +6,7 @@
   -->
 
 <resources>
-    <string name="app_name">twoyi</string>
+    <string name="app_name">PocketDroid</string>
     <string name="booting_tips">twoyiを起動中…</string>
     <string name="extracting_tips">twoyiを初期化中…</string>
     <string name="first_boot_tips">最初の起動は少し遅いため、しばらくお待ちください…</string>

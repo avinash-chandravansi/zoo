@@ -51,6 +51,8 @@ public class TwoyiApplication extends Application {
         super.onCreate();
 
         // Remote telemetry disabled; diagnostic export remains local.
+
+        io.twoyi.camera.CameraBridge.start(this);
     }
 
     static int statusBarHeight = -1;

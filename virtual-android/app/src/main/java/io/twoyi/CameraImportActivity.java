@@ -58,7 +58,7 @@ public class CameraImportActivity extends Activity {
         layout.setPadding(pad, pad, pad, pad);
 
         TextView title = new TextView(this);
-        title.setText("Photo import");
+        title.setText("Photo import and diagnostics");
         title.setTextSize(24);
         layout.addView(title);
 
@@ -76,6 +76,11 @@ public class CameraImportActivity extends Activity {
         pick.setText("Pick existing photo");
         pick.setOnClickListener(v -> pick());
         layout.addView(pick);
+
+        Button diagnostics = new Button(this);
+        diagnostics.setText("Share diagnostics (logs)");
+        diagnostics.setOnClickListener(v -> shareDiagnostics());
+        layout.addView(diagnostics);
 
         status = new TextView(this);
         layout.addView(status);
@@ -95,6 +100,28 @@ public class CameraImportActivity extends Activity {
         if (pendingCapture != null) {
             out.putString(STATE_PENDING, pendingCapture.getAbsolutePath());
         }
+    }
+
+    /** Zips host and virtual-phone logs and opens the share sheet. */
+    private void shareDiagnostics() {
+        status.setText("Collecting logs...");
+        new Thread(() -> {
+            try {
+                File zip = io.twoyi.utils.Diagnostics.collect(getApplicationContext());
+                Uri uri = FileProvider.getUriForFile(this, "io.twoyi.fileprovider", zip);
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType("application/zip");
+                send.putExtra(Intent.EXTRA_STREAM, uri);
+                send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                runOnUiThread(() -> {
+                    status.setText("Logs collected (" + zip.length() / 1024 + " kB).");
+                    startActivity(Intent.createChooser(send, "Share diagnostics"));
+                });
+            } catch (Exception e) {
+                Log.e(TAG, "diagnostics failed", e);
+                runOnUiThread(() -> status.setText("Could not collect logs: " + e.getMessage()));
+            }
+        }, "diagnostics").start();
     }
 
     private void capture() {

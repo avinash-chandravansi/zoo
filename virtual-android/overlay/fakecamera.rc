@@ -1,0 +1,6 @@
+# Stand-in camera service for the virtual phone (see fakecam/).
+service fakecamera /system/bin/app_process /system/bin --nice-name=fakecamera io.twoyi.fakecam.Main
+    class main
+    user root
+    group root camera inet
+    setenv CLASSPATH /system/framework/fakecam.jar

@@ -17,9 +17,11 @@ public class RomPickerActivity extends Activity {
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         if(Render2Activity.hasLaunched || TwoyiStatusManager.getInstance().isStarted()){startActivity(new Intent(this,Render2Activity.class));finish();return;}
+        // The virtual phone's camera is fed from this phone's camera.
+        if(checkSelfPermission(android.Manifest.permission.CAMERA)!=android.content.pm.PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{android.Manifest.permission.CAMERA},441);
         ScrollView scroll=new ScrollView(this);layout=new LinearLayout(this);layout.setOrientation(1);
         int p=(int)(20*getResources().getDisplayMetrics().density);layout.setPadding(p,p,p,p);scroll.addView(layout);setContentView(scroll);
-        TextView title=new TextView(this);title.setText("Twoyi • Android manager");title.setTextSize(25);layout.addView(title);
+        TextView title=new TextView(this);title.setText("PocketDroid");title.setTextSize(25);layout.addView(title);
         status=new TextView(this);layout.addView(status);versions=new Spinner(this);layout.addView(versions);refresh();
         Spinner fps=new Spinner(this);layout.addView(fps);String[] speeds={"30 FPS","45 FPS","60 FPS","90 FPS","120 FPS"};int[] values={30,45,60,90,120};
         fps.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,speeds));

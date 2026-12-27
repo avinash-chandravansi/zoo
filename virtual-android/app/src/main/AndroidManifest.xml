@@ -9,6 +9,8 @@
 >
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Lets the virtual phone use the real camera (camera bridge). -->
+    <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
 
     <application
@@ -45,7 +47,7 @@
         <activity
             android:name=".CameraImportActivity"
             android:exported="true"
-            android:label="Twoyi Photo Import"
+            android:label="PocketDroid Photo Import"
             android:taskAffinity="io.twoyi.photoimport"
             android:theme="@android:style/Theme.Material.Light.NoActionBar"
             android:configChanges="orientation|screenSize|keyboardHidden">
