@@ -51,6 +51,7 @@ public final class RomManager {
     private static final String TAG = "RomManager";
 
     private static final String ROOTFS_NAME = "rootfs.7z";
+    private static final String OVERLAY_NAME = "overlay.zip";
 
     private static final String ROM_INFO_FILE = "rom.ini";
 
@@ -312,7 +313,59 @@ public final class RomManager {
 
         Log.i(TAG, "extract rootfs, read assets: " + (t2 - t1) + " un7z: " + (t3 - t2) + "ret: " + ret);
 
+        if (ret == 0) {
+            extractOverlay(context);
+        }
         return ret == 0;
+    }
+
+    /**
+     * Lays the optional assets/overlay.zip (extra system apps and their
+     * permission files) over the freshly unpacked ROM. Entries are paths
+     * relative to the app data dir and must stay under rootfs/.
+     */
+    private static void extractOverlay(Context context) {
+        File dataDir = context.getDataDir();
+        byte[] buffer = new byte[1 << 16];
+        try (java.util.zip.ZipInputStream zip = new java.util.zip.ZipInputStream(
+                new BufferedInputStream(context.getAssets().open(OVERLAY_NAME)))) {
+            String rootPrefix = getRootfsDir(context).getCanonicalPath() + File.separator;
+            java.util.zip.ZipEntry entry;
+            while ((entry = zip.getNextEntry()) != null) {
+                File target = new File(dataDir, entry.getName());
+                if (!(target.getCanonicalPath() + File.separator).startsWith(rootPrefix)) {
+                    throw new IOException("overlay entry outside rootfs: " + entry.getName());
+                }
+                if (entry.isDirectory()) {
+                    ensureDir(target);
+                    openToGuest(target);
+                    continue;
+                }
+                File parent = target.getParentFile();
+                ensureDir(parent);
+                openToGuest(parent);
+                try (OutputStream os = new FileOutputStream(target)) {
+                    int count;
+                    while ((count = zip.read(buffer)) > 0) {
+                        os.write(buffer, 0, count);
+                    }
+                }
+                openToGuest(target);
+            }
+            Log.i(TAG, "overlay applied");
+        } catch (java.io.FileNotFoundException e) {
+            Log.i(TAG, "no overlay in this build");
+        } catch (IOException e) {
+            Log.e(TAG, "overlay failed", e);
+        }
+    }
+
+    /** System files in the guest are world-readable; directories are also searchable. */
+    private static void openToGuest(File file) {
+        file.setReadable(true, false);
+        if (file.isDirectory()) {
+            file.setExecutable(true, false);
+        }
     }
 
     public static File getRootfsDir(Context context) {

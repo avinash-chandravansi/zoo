@@ -14,3 +14,5 @@
 .cxx
 local.properties
 dl.sh
+/build
+/dist

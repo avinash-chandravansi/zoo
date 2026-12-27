@@ -16,4 +16,11 @@ Rust with the `aarch64-linux-android` target, `cargo install cargo-xdk --version
 3. Signing: set `VA_KEYSTORE_PATH` (PKCS12, key alias `twoyi`) and
    `VA_KEYSTORE_PASSWORD`. Keep the keystore; a different key means the app
    must be uninstalled (losing the virtual phone's data) before updating.
-4. `gradle assembleRelease` → `app/build/outputs/apk/release/app-release.apk`
+4. Optional overlay (Google Play services + fixed location): run
+   `overlay/build_overlay.sh`. It downloads Open GApps pico (Android 8.1 arm64),
+   builds the `fixedlocation/` system app and writes
+   `app/src/main/assets/overlay.zip`, which the app unpacks over the ROM on
+   first start. The coordinates are constants in
+   `fixedlocation/src/io/twoyi/fixedlocation/App.java`. Skip this step for a
+   plain build.
+5. `gradle assembleRelease` → `app/build/outputs/apk/release/app-release.apk`
