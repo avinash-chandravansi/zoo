@@ -41,7 +41,7 @@ public final class RomCatalog {
     }
     public static synchronized void activate(Context c,int api)throws IOException{
         if(api<27||api>36)throw new IOException("Invalid API");File active=RomManager.getRootfsDir(c);
-        if(activeSdk(c)==api&&new File(active,"init").isFile()){configure(c);return;}
+        if(activeSdk(c)==api&&new File(active,"init").isFile()){upgradeBundled(c,api);configure(c);return;}
         File target=profile(c,api);
         if(!new File(target,"init").isFile()){
             File input=archive(c,api),bundle=null,stage=null;
@@ -53,10 +53,18 @@ public final class RomCatalog {
                 target=new File(stage,"rootfs");if(rc!=0||!new File(target,"init").isFile())throw new IOException("Extraction failed: "+rc);
                 int found=sdk(target);if(found!=api)throw new IOException("ROM API "+found+" does not match "+api);
                 if(!new File(target,"init").canExecute())new File(target,"init").setExecutable(true,true);
+                // The bundled ROM comes with extra system files (assets/overlay.zip).
+                if(input==bundle)RomManager.extractOverlay(c,stage);
                 install(c,active,target);RomManager.initRootfs(c);
             }finally{if(stage!=null)remove(stage);if(bundle!=null)bundle.delete();}
-        }else{if(sdk(target)!=api)throw new IOException("Saved profile mismatch");install(c,active,target);}
+        }else{if(sdk(target)!=api)throw new IOException("Saved profile mismatch");install(c,active,target);upgradeBundled(c,api);}
         configure(c);
+    }
+    /** Brings an installed copy of the bundled ROM up to the version shipped in this app; guest data is kept. */
+    private static void upgradeBundled(Context c,int api)throws IOException{
+        if(api!=27||archive(c,api).isFile()||!bundled(c)||!RomManager.needsUpgrade(c))return;
+        Log.i("TwoyiROM","Upgrading bundled ROM");
+        if(!RomManager.upgradeFactoryRom(c))throw new IOException("ROM upgrade failed");
     }
     private static void install(Context c,File active,File target)throws IOException{
         File dir=profiles(c);if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("Cannot create profiles");File backup=null;

@@ -314,9 +314,21 @@ public final class RomManager {
         Log.i(TAG, "extract rootfs, read assets: " + (t2 - t1) + " un7z: " + (t3 - t2) + "ret: " + ret);
 
         if (ret == 0) {
-            extractOverlay(context);
+            extractOverlay(context, context.getDataDir());
         }
         return ret == 0;
+    }
+
+    /**
+     * Replaces the system files of the active ROM with the bundled ROM and
+     * its overlay. Data inside the virtual phone is kept.
+     */
+    public static boolean upgradeFactoryRom(Context context) {
+        removeSystemPartition(context);
+        removeVendorPartition(context);
+        boolean ok = extractRootfsInAssets(context);
+        initRootfs(context);
+        return ok;
     }
 
     /**
@@ -324,12 +336,15 @@ public final class RomManager {
      * permission files) over the freshly unpacked ROM. Entries are paths
      * relative to the app data dir and must stay under rootfs/.
      */
-    private static void extractOverlay(Context context) {
-        File dataDir = context.getDataDir();
+    /**
+     * @param dataDir the directory that holds the rootfs/ directory to lay
+     *                the overlay over
+     */
+    public static void extractOverlay(Context context, File dataDir) {
         byte[] buffer = new byte[1 << 16];
         try (java.util.zip.ZipInputStream zip = new java.util.zip.ZipInputStream(
                 new BufferedInputStream(context.getAssets().open(OVERLAY_NAME)))) {
-            String rootPrefix = getRootfsDir(context).getCanonicalPath() + File.separator;
+            String rootPrefix = new File(dataDir, "rootfs").getCanonicalPath() + File.separator;
             java.util.zip.ZipEntry entry;
             while ((entry = zip.getNextEntry()) != null) {
                 File target = new File(dataDir, entry.getName());
