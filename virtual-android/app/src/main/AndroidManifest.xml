@@ -41,6 +41,20 @@
         </activity>
 
 
+        <!-- Second home-screen icon: saves photos from the real camera into the virtual phone. -->
+        <activity
+            android:name=".CameraImportActivity"
+            android:exported="true"
+            android:label="Twoyi Photo Import"
+            android:taskAffinity="io.twoyi.photoimport"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar"
+            android:configChanges="orientation|screenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name=".ui.AboutActivity"
             android:label="@string/about_btn"
