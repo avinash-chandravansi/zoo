@@ -56,6 +56,7 @@ public final class Main {
         }
 
         startLogDumper();
+        FakeNetwork.start();
 
         CameraService service = new CameraService();
         while (true) {
