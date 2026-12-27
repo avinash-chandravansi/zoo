@@ -1,0 +1,62 @@
+name: Twoyi Android preview
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: twoyi-main-build
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: dtolnay/rust-toolchain@1.85.1
+        with:
+          targets: aarch64-linux-android
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/.cargo/bin/cargo-xdk
+            app/rs/target
+          key: twoyi-rust-1.85.1-ndk28c-${{ hashFiles('app/rs/Cargo.lock') }}
+      - name: Install Android SDK and NDK r28c
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)"
+          test -x "$SDKMANAGER"
+          "$SDKMANAGER" "platforms;android-36" "ndk;28.2.13676358"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+          command -v cargo-xdk || cargo install cargo-xdk --version 2.12.6 --locked
+      - name: Restore official Android 8.1 ROM
+        run: |
+          mkdir -p app/src/main/assets
+          curl --fail --location --retry 4 -o /tmp/twoyi.apk 'https://github.com/twoyi/twoyi/releases/download/0.5.4/twoyi_0.5.4-03211927-release.apk'
+          python3 - <<'PY'
+          import zipfile,pathlib,shutil
+          dest=pathlib.Path('app/src/main/assets')
+          with zipfile.ZipFile('/tmp/twoyi.apk') as z:
+              for name in ('rootfs.7z','rom.ini'):
+                  member='assets/'+name
+                  if member in z.namelist():
+                      with z.open(member) as r, (dest/name).open('wb') as w: shutil.copyfileobj(r,w)
+          assert (dest/'rootfs.7z').stat().st_size>1000000
+          PY
+      - name: Build ARM64 APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: twoyi-arm64-preview
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
